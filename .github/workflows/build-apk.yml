@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -63,3 +66,12 @@ jobs:
           name: content-workspace-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 30
+
+      - name: Publish APK on the Releases page
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Content Workspace build ${{ github.run_number }}
+          body: Install app-release.apk on your Android phone.
+          files: build/app/outputs/flutter-apk/app-release.apk
+          make_latest: true
