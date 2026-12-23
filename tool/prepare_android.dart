@@ -20,6 +20,7 @@ void main() {
   _patchManifest(root);
   _patchStyles(root);
   _patchGradle(root);
+  _patchRootGradle(root);
   stdout.writeln('Android project prepared.');
 }
 
@@ -90,6 +91,48 @@ void _patchGradle(String root) {
     exit(1);
   }
 }
+
+/// Some plugins pin an old compileSdk; newer AndroidX libraries refuse that.
+/// Raise every Android library module to at least compileSdk 36, at the
+/// point where AGP finalises its settings.
+void _patchRootGradle(String root) {
+  final kts = File('$root/android/build.gradle.kts');
+  final groovy = File('$root/android/build.gradle');
+  if (kts.existsSync()) {
+    final s = kts.readAsStringSync();
+    if (s.contains(_marker)) return;
+    kts.writeAsStringSync('$_rootKtsBlock\n$s');
+    stdout.writeln('Patched android/build.gradle.kts (plugin compileSdk).');
+  } else if (groovy.existsSync()) {
+    final s = groovy.readAsStringSync();
+    if (s.contains(_marker)) return;
+    groovy.writeAsStringSync('$_rootGroovyBlock\n$s');
+    stdout.writeln('Patched android/build.gradle (plugin compileSdk).');
+  }
+}
+
+const _rootKtsBlock = '''
+$_marker
+subprojects {
+    plugins.withId("com.android.library") {
+        extensions.getByType(com.android.build.api.variant.LibraryAndroidComponentsExtension::class.java)
+            .finalizeDsl { ext ->
+                if ((ext.compileSdk ?: 0) < 36) ext.compileSdk = 36
+            }
+    }
+}
+''';
+
+const _rootGroovyBlock = '''
+$_marker
+subprojects {
+    plugins.withId("com.android.library") {
+        project.extensions.getByName("androidComponents").finalizeDsl { ext ->
+            if ((ext.compileSdk ?: 0) < 36) { ext.compileSdk = 36 }
+        }
+    }
+}
+''';
 
 const _ktsBlock = '''
 $_marker
