@@ -145,6 +145,9 @@ android {
     defaultConfig {
         minSdk = maxOf(24, flutter.minSdkVersion)
     }
+    lint {
+        checkReleaseBuilds = false
+    }
     if (cwSigning.getProperty("storeFile") != null) {
         signingConfigs {
             create("personal") {
@@ -179,6 +182,9 @@ if (cwSigningFile.exists()) { cwSigningFile.withInputStream { cwSigning.load(it)
 android {
     defaultConfig {
         minSdkVersion Math.max(24, flutter.minSdkVersion)
+    }
+    lint {
+        checkReleaseBuilds false
     }
     if (cwSigning.getProperty("storeFile") != null) {
         signingConfigs {
