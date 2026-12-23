@@ -137,7 +137,7 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
               width: width,
               height: height,
               child: hasImage
-                  ? Image.file(File(abs!), fit: BoxFit.cover, cacheWidth: 900)
+                  ? Image.file(File(abs), fit: BoxFit.cover, cacheWidth: 900)
                   : Icon(Icons.add_photo_alternate_outlined, color: scheme.onSurfaceVariant),
             ),
           ),

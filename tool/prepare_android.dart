@@ -76,7 +76,9 @@ void _patchGradle(String root) {
   if (kts.existsSync()) {
     final s = kts.readAsStringSync();
     if (s.contains(_marker)) return;
-    kts.writeAsStringSync('$s\n$_ktsBlock');
+    // Imports must come first in a Kotlin script.
+    final withImport = s.contains('import java.util.Properties') ? s : 'import java.util.Properties\n$s';
+    kts.writeAsStringSync('$withImport\n$_ktsBlock');
     stdout.writeln('Patched app/build.gradle.kts (signing, minSdk).');
   } else if (groovy.existsSync()) {
     final s = groovy.readAsStringSync();
@@ -91,7 +93,7 @@ void _patchGradle(String root) {
 
 const _ktsBlock = '''
 $_marker
-val cwSigning = java.util.Properties().apply {
+val cwSigning = Properties().apply {
     val f = rootProject.file("../signing/key.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }

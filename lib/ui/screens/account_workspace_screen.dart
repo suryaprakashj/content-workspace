@@ -242,7 +242,7 @@ class _BrandingTab extends StatelessWidget {
       color: scheme.surfaceContainerHighest,
       alignment: Alignment.center,
       child: has
-          ? Image.file(file!, fit: BoxFit.cover, width: double.infinity, height: double.infinity, cacheWidth: 1000)
+          ? Image.file(file, fit: BoxFit.cover, width: double.infinity, height: double.infinity, cacheWidth: 1000)
           : Text(label, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12)),
     );
     box = ClipRRect(borderRadius: BorderRadius.circular(round ? 999 : 12), child: box);

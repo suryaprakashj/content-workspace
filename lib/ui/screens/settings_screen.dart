@@ -456,7 +456,7 @@ class _LocalBackupPanel extends StatelessWidget {
     }
     if (!context.mounted) return;
     Uint8List? bytes;
-    final String password = pw!;
+    final String password = pw;
     final ok = await runWithProgress(context, 'Creating backup…', () async {
       bytes = await services.backup.createBackup(password: password, includeMedia: services.settings.includeMedia);
     });
