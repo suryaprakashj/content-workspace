@@ -10,9 +10,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -32,8 +32,15 @@ jobs:
             exit 0
           fi
           mkdir -p signing
-          echo "$KEYSTORE_BASE64" | base64 --decode > signing/personal-release.jks
+          printf '%s' "$KEYSTORE_BASE64" | tr -d ' \r\n\t' | base64 --decode > signing/personal-release.jks || {
+            echo "::error::KEYSTORE_BASE64 is not valid. Paste only the long block from github-secrets.txt, with nothing before or after it."
+            exit 1
+          }
           printf 'storeFile=personal-release.jks\nstorePassword=%s\nkeyAlias=content_workspace\nkeyPassword=%s\n' "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" > signing/key.properties
+          keytool -list -keystore signing/personal-release.jks -storepass "$KEYSTORE_PASSWORD" > /dev/null || {
+            echo "::error::The signing key could not be opened. Check that KEYSTORE_PASSWORD matches github-secrets.txt exactly."
+            exit 1
+          }
 
       - name: Generate Android project files
         run: flutter create --platforms=android --org com.personal --project-name content_workspace .
