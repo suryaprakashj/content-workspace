@@ -5,7 +5,7 @@ accounts: stories, episodes, scripts, AI prompts, files, branding and
 publishing info. Everything is stored on your phone. Google Drive backup is
 optional.
 
-**How to use the app:** see [USER_MANUAL.md](USER_MANUAL.md).
+**How to use the app:** see [USER_MANUAL.md](USER_MANUAL.md) or the PDF version, [USER_MANUAL.pdf](USER_MANUAL.pdf).
 
 **Read `PROJECT_REQUIREMENTS.md` first.** It lists every feature and the
 always-on rule that every screen must be responsive at all sizes.
